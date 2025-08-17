@@ -3847,7 +3847,7 @@ meta_display_end_grab_op (MetaDisplay *display,
     return;
 
   if (display->grab_window != NULL)
-    display->grab_window->shaken_loose = FALSE;
+    display->grab_window->shaken_loose = META_SHAKEN_LOOSE_NONE;
 
   /*if(display->grab_window != NULL && display->grab_window->tile_mode == META_TILE_MAXIMIZED)
     {

@@ -1452,9 +1452,15 @@ process_mouse_move_resize_grab (MetaDisplay *display,
        * wireframe mode, we just need to set grab_was_cancelled to tru
        * to avoid avoid moveresizing to the position of the wireframe.
        */
-      if (window->shaken_loose)
+      if (window->shaken_loose == META_SHAKEN_LOOSE_MAXIMIZED)
         meta_window_maximize (window,
                               META_MAXIMIZE_HORIZONTAL |
+                              META_MAXIMIZE_VERTICAL);
+      if (window->shaken_loose == META_SHAKEN_LOOSE_HORIZONTALLY)
+        meta_window_maximize (window,
+                              META_MAXIMIZE_HORIZONTAL);
+      if (window->shaken_loose == META_SHAKEN_LOOSE_VERTICALLY)
+        meta_window_maximize (window,
                               META_MAXIMIZE_VERTICAL);
       else if (window->tile_mode != META_TILE_MAXIMIZED &&
                window->tile_mode != META_TILE_NONE)
@@ -1529,9 +1535,15 @@ process_keyboard_move_grab (MetaDisplay *display,
        * mode, we just need to set grab_was_cancelled to tru to avoid
        * avoid moveresizing to the position of the wireframe.
        */
-      if (window->shaken_loose)
+      if (window->shaken_loose == META_SHAKEN_LOOSE_MAXIMIZED)
         meta_window_maximize (window,
                               META_MAXIMIZE_HORIZONTAL |
+                              META_MAXIMIZE_VERTICAL);
+      if (window->shaken_loose == META_SHAKEN_LOOSE_HORIZONTALLY)
+        meta_window_maximize (window,
+                              META_MAXIMIZE_HORIZONTAL);
+      if (window->shaken_loose == META_SHAKEN_LOOSE_VERTICALLY)
+        meta_window_maximize (window,
                               META_MAXIMIZE_VERTICAL);
       else if (!display->grab_wireframe_active)
         meta_window_move_resize (display->grab_window,

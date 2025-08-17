@@ -95,6 +95,14 @@ typedef enum {
   META_TILE_CYCLE_66
 } MetaTileCycle;
 
+/* if window was maximized (...) at start of current grab op */
+typedef enum {
+  META_SHAKEN_LOOSE_NONE         = 0, // not
+  META_SHAKEN_LOOSE_HORIZONTALLY = 1, // horizontally
+  META_SHAKEN_LOOSE_VERTICALLY   = 2, // vertically
+  META_SHAKEN_LOOSE_MAXIMIZED    = 3  // in both directions
+} MetaShakenLooseType;
+
 #define NUMBER_OF_QUEUES 3
 
 struct _MetaWindow
@@ -331,14 +339,13 @@ struct _MetaWindow
   /* icon props have changed */
   guint need_reread_icon : 1;
 
-  /* if TRUE, window was maximized at start of current grab op */
-  guint shaken_loose : 1;
-
   /* if TRUE we have a grab on the focus click buttons */
   guint have_focus_click_grab : 1;
 
   /* if TRUE, application is buggy and SYNC resizing is turned off */
   guint disable_sync : 1;
+
+  MetaShakenLooseType shaken_loose;
 
   /* if non-NULL, the bounds of the window frame */
   cairo_region_t *frame_bounds;

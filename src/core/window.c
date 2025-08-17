@@ -519,9 +519,9 @@ meta_window_new_with_attrs (MetaDisplay       *display,
   window->take_focus = FALSE;
   window->input = TRUE;
   window->calc_placement = FALSE;
-  window->shaken_loose = FALSE;
   window->have_focus_click_grab = FALSE;
   window->disable_sync = FALSE;
+  window->shaken_loose = META_SHAKEN_LOOSE_NONE;
   window->frame_bounds = NULL;
 
   window->unmaps_pending = 0;
@@ -7402,21 +7402,35 @@ update_move (MetaWindow  *window,
         }
     }
 
+  // TODO BP here it is shaken lose in the fully maximized version
   /* shake loose (unmaximize) maximized or tiled window if dragged beyond
    * the threshold in the Y direction. Tiled windows can also be pulled
    * loose via X motion.
    */
 
-  if ((META_WINDOW_MAXIMIZED (window) && ABS (dy) >= shake_threshold) ||
+  if ((META_WINDOW_MAXIMIZED (window)               && ABS (dy) >= shake_threshold) ||
+      (META_WINDOW_MAXIMIZED_VERTICALLY (window)    && ABS (dy) >= shake_threshold) ||
+      (META_WINDOW_MAXIMIZED_HORIZONTALLY (window)  && ABS (dx) >= shake_threshold) ||
       (META_WINDOW_TILED (window) && (MAX (ABS (dx), ABS (dy)) >= shake_threshold)))
     {
       double prop;
 
       /* Shake loose, so that the window snaps back to maximized
        * when dragged near the top; do not snap back if the window
-       * was tiled.
-       */
-      window->shaken_loose = META_WINDOW_MAXIMIZED (window);
+       * was tiled. */
+      if (META_WINDOW_MAXIMIZED (window)) {
+        window->shaken_loose = META_SHAKEN_LOOSE_MAXIMIZED;
+      }
+      else if (META_WINDOW_MAXIMIZED_VERTICALLY (window)) {
+        window->shaken_loose = META_SHAKEN_LOOSE_VERTICALLY;
+      }
+      else if (META_WINDOW_MAXIMIZED_HORIZONTALLY (window)) {
+        window->shaken_loose = META_SHAKEN_LOOSE_HORIZONTALLY;
+      }
+      else {
+         window->shaken_loose = META_SHAKEN_LOOSE_NONE;
+      }
+
       window->tile_mode = META_TILE_NONE;
       window->tile_cycle = META_TILE_CYCLE_NONE;
       window->tiled = FALSE;
@@ -7492,14 +7506,29 @@ update_move (MetaWindow  *window,
               display->grab_initial_window_pos = work_area;
               display->grab_anchor_root_x = x;
               display->grab_anchor_root_y = y;
-              window->shaken_loose = FALSE;
 
               window->tile_mode = META_TILE_NONE;
               window->tile_cycle = META_TILE_CYCLE_NONE;
 
+              MetaMaximizeFlags request_maximize;
+              if (window->shaken_loose == META_SHAKEN_LOOSE_VERTICALLY) {
+                request_maximize = META_MAXIMIZE_VERTICAL;
+              }
+              else if (window->shaken_loose == META_SHAKEN_LOOSE_HORIZONTALLY) {
+                request_maximize = META_MAXIMIZE_HORIZONTAL;
+              }
+              /* META_SHAKEN_LOOSE_HORIZONTAL or META_SHAKEN_LOOSE_NONE */
+              else { 
+                request_maximize = META_MAXIMIZE_HORIZONTAL | META_MAXIMIZE_VERTICAL;
+              }
+
+              window->shaken_loose = META_SHAKEN_LOOSE_NONE;
+
+              // TODO BP strange behavior when tiling and then getting close to borders again – should be shaken none, right?
+              // TODO BP improvement idea: maximize fully if size greater than available monitor
+
               meta_window_maximize (window,
-                                    META_MAXIMIZE_HORIZONTAL |
-                                    META_MAXIMIZE_VERTICAL);
+                                    request_maximize);
 
               return;
             }
